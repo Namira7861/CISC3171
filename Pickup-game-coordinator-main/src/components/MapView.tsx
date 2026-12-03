@@ -32,6 +32,7 @@ interface MapViewProps {
   /** MAP FEATURE (full-screen map): owned by App so the nav and filter bar can react. */
   expanded: boolean
   onExpandedChange: (expanded: boolean) => void
+  focusTarget?: { gameId: number; seq: number } | null
 }
 
 export function MapView({
@@ -44,16 +45,23 @@ export function MapView({
   onOpenGame,
   expanded,
   onExpandedChange,
+  focusTarget = null,
 }: MapViewProps) {
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
+  const [prevFocusSeq, setPrevFocusSeq] = useState(0)
 
   const groups = useMemo(() => groupPins(games), [games])
+  if (focusTarget && focusTarget.seq !== prevFocusSeq) {
+    setPrevFocusSeq(focusTarget.seq)
+    const group = groups.find((g) => g.games.some((x) => x.game_id === focusTarget.gameId))
+    if (group) setSelectedKey(group.key)
+  }
   const selected = groups.find((g) => g.key === selectedKey) ?? null
 
   /** "View full post": leave the expanded view so the post opens beside the list. */
   const openGame = useCallback(
     (gameId: number) => {
-      onExpandedChange(false)
+      onExpandedChange(false) // MAP FEATURE (full-screen map)
       setSelectedKey(null)
       onOpenGame(gameId)
     },
@@ -119,6 +127,7 @@ export function MapView({
           selected={selected}
           onSelectKey={setSelectedKey}
           onOpenGame={openGame}
+          focusSeq={focusTarget?.seq ?? 0}
         >
           <button
             type="button"

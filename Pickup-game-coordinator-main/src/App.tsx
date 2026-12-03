@@ -9,6 +9,7 @@ import type { JoinState } from './components/GameDetail'
 import { GameModal } from './components/GameModal'
 import type { ModalMode } from './components/GameModal'
 import { MapView } from './components/MapView' // MAP FEATURE: replaces MapPanel here
+import { SettingsModal } from './components/SettingsModal'
 import { TopNav } from './components/TopNav'
 import { activeFilterCount, EMPTY_FILTERS, toQuery } from './lib/filters'
 import type { Filters } from './lib/filters'
@@ -16,6 +17,7 @@ import { localInputToIso } from './lib/datetime'
 import { coordinatesForPost } from './lib/geocode' // MAP FEATURE
 import type { GeoResult } from './lib/geocode' // MAP FEATURE (Radius filter)
 import type { MapRadius } from './lib/mapGames' // MAP FEATURE (Radius filter)
+import { mapsConfigured } from './lib/googleMaps'
 import type { GameFormValues } from './lib/gameForm'
 import { useAuth } from './state/authContext'
 import type { GameDetail as GameDetailData } from './lib/endpoints'
@@ -72,6 +74,8 @@ function Dashboard() {
   const [modal, setModal] = useState<{ mode: ModalMode; game: GameDetailData | null } | null>(
     null,
   )
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [mapFocus, setMapFocus] = useState<{ gameId: number; seq: number } | null>(null)
 
   /**
    * Switching tabs drops the open detail view and any active filters. My Games
@@ -81,6 +85,7 @@ function Dashboard() {
   const changeTab = useCallback((tab: Tab) => {
     setActiveTab(tab)
     setSelectedId(null)
+    setMapFocus(null)
     setFilters(EMPTY_FILTERS)
     setMapExpanded(false) // MAP FEATURE (full-screen map)
   }, [])
@@ -234,6 +239,7 @@ function Dashboard() {
         activeTab={activeTab}
         onTabChange={changeTab}
         onCreatePost={() => setModal({ mode: 'create', game: null })}
+        onOpenSettings={() => setSettingsOpen(true)}
         search={<AreaSearch onSearch={handleSearch} floating={mapExpanded} />} // MAP FEATURE (F9, full-screen map)
         mapExpanded={mapExpanded} // MAP FEATURE (full-screen map)
       />
@@ -326,11 +332,21 @@ function Dashboard() {
                     key={game.game_id}
                     game={game}
                     joined={joinedIds.has(game.game_id)}
-                    onOpen={
-                      activeTab === 'my-games'
-                        ? undefined
-                        : () => setSelectedId(game.game_id)
-                    }
+                    onOpen={() => {
+                      const hasPin =
+                        mapsConfigured() &&
+                        !game.is_online &&
+                        game.latitude !== null &&
+                        game.longitude !== null
+                      if (hasPin) {
+                        setMapFocus((prev) => ({
+                          gameId: game.game_id,
+                          seq: (prev?.seq ?? 0) + 1,
+                        }))
+                      } else if (activeTab !== 'my-games') {
+                        setSelectedId(game.game_id)
+                      }
+                    }}
                     onEdit={
                       activeTab === 'my-games'
                         ? () => void openEditor(game.game_id)
@@ -360,6 +376,7 @@ function Dashboard() {
               onOpenGame={setSelectedId}
               expanded={mapExpanded} // MAP FEATURE (full-screen map)
               onExpandedChange={setMapExpanded} // MAP FEATURE (full-screen map)
+              focusTarget={mapFocus}
             />
           </section>
         </div>
@@ -373,6 +390,8 @@ function Dashboard() {
           onClose={() => setModal(null)}
         />
       )}
+
+      {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
     </div>
   )
 }
