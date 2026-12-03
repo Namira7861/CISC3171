@@ -1,0 +1,49 @@
+.bar {
+  position: fixed;
+  inset: var(--nav-height) 0 auto;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  height: var(--filter-height);
+  padding: 0 28px;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+}
+
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.clearAll {
+  padding: 7px 12px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.clearAll:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* MAP FEATURE (expanded map): the bar is see-through and lets clicks reach the
+   map; only the filter toolbar itself catches the pointer. */
+.barOverMap {
+  background: transparent;
+  border-bottom-color: transparent;
+  pointer-events: none;
+}
+
+.barOverMap .filters {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  box-shadow: var(--shadow-md);
+  pointer-events: auto;
+}

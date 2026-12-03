@@ -1,0 +1,42 @@
+/* MAP FEATURE (new file) */
+.inline {
+  position: relative;
+  height: 100%;
+}
+
+/* MAP FEATURE (full-screen map): the expanded map covers the WHOLE screen. The
+   nav and filter bar are transparent in this mode and sit on top of it
+   (z-index 40 and 30; this is 20), so only the search bar and the filters stay
+   visible and usable. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overscroll-behavior: contain;
+  background: var(--surface);
+}
+
+.mapSlot {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.toggle {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 7;
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  box-shadow: var(--shadow-md);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
